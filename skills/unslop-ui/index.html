@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Review Checklist · 去掉界面里的 AI 味</title>
+<style>
+  :root {
+    --bg: #f7f7f4;
+    --paper: #ffffff;
+    --ink: #161614;
+    --muted: #666660;
+    --line: #dcdcd5;
+    --accent: #161614;
+    --ok-bg: #eaf3ea;
+    --ok-ink: #245c2e;
+    --warn-bg: #fbece7;
+    --warn-ink: #9c3b1c;
+    --na-bg: #eeeeea;
+    --na-ink: #666660;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 20px; }
+  h1 { font-size: 26px; line-height: 1.3; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0; font-size: 13px; }
+  .sub a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--line); padding: 12px 0; margin-bottom: 8px;
+  }
+  .stat { font-size: 13px; color: var(--muted); }
+  .stat b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  button {
+    font: inherit; font-size: 12px; padding: 5px 11px; cursor: pointer;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 0;
+  }
+  button:hover { border-color: var(--ink); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .progress { height: 3px; background: var(--line); margin: 0 0 24px; }
+  .progress > i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+  h2 {
+    font-size: 13px; font-weight: 600; color: var(--muted); margin: 28px 0 0;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line); letter-spacing: .02em;
+  }
+  .item {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px;
+    padding: 20px 0; border-bottom: 1px solid var(--line);
+  }
+  .item.hidden { display: none; }
+  .num { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { font-size: 16px; font-weight: 700; margin: 2px 0 2px; }
+  .en { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  dl { margin: 0 0 12px; display: grid; grid-template-columns: 44px 1fr; gap: 3px 10px; font-size: 13px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .status[data-s="ok"] { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-bg); }
+  .status[data-s="fix"] { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-bg); }
+  .status[data-s="na"] { background: var(--na-bg); color: var(--na-ink); border-color: var(--na-bg); }
+  .note {
+    margin-top: 8px; width: 100%; max-width: 520px; font: inherit; font-size: 12px;
+    padding: 6px 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 0;
+  }
+  .note::placeholder { color: #999990; }
+  :root{--accent:#125844;--bg:#fafaf6;--ink:#1a2521}
+  a{color:var(--accent);text-underline-offset:4px}
+  header{margin:18px 0 24px}h1{font-size:clamp(26px,4vw,40px)}
+  .wrap{max-width:1140px}.item{grid-template-columns:1fr 46%;gap:32px;padding:30px 0}
+  h2{font-size:17px;color:var(--accent)}.title{font-size:20px}.num{float:right;font:16px monospace}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
+  figure{margin:0;min-width:0}figcaption{color:var(--muted);margin-bottom:8px}
+  figure+figure figcaption{color:var(--accent);font-weight:bold}
+  .demo{background:white;border:1px solid var(--line);padding:16px;font-size:13px;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:184px}
+  .demo div{padding:6px;border-bottom:1px solid #ddd}.demo b{font-size:15px}
+  .demo em{font-style:normal;background:#e3f6ee;color:#136048;padding:3px;float:right}
+  .demo strong{color:#aa3412;float:right}.demo i{font-style:normal;text-align:center;padding:7px;color:white;background:#23564b;display:block}
+  .demo small{color:#646961}.demo u{float:right;color:#286593}.demo aside{padding:9px;border:1px solid #bbb;box-shadow:0 3px 12px #0002;background:white}
+  .demo hr{height:13px;background:#e7ebe9;border:none;margin:4px 0}
+  button,input{border-radius:5px;padding:8px 12px;font-size:13px}button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+  input{border:1px solid var(--line);max-width:100%}.note{font-size:14px;padding:9px}
+  .start{display:flex;align-items:center;gap:16px;flex-wrap:wrap}summary{cursor:pointer;font-weight:600}
+  #prompt{max-width:760px}footer{color:var(--muted);font-size:13px;margin-top:36px}
+  #notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#18392e;color:white;padding:9px 15px}#notice:empty{display:none}
+  @media(max-width:880px){.item{grid-template-columns:1fr}.pair{max-width:540px}.wrap{padding:18px 14px}.bar{gap:7px}.spacer{width:100%;flex:auto}.demo{padding:8px;font-size:12px}.demo b{font-size:13px}}
+  @media(max-width:370px){.pair{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<nav><a href="https://playbook.fdeweekly.com/#ui">← UI 样例</a>　 /　Vibe Cookbook　001</nav>
+<header><h1>去掉界面里的「AI 味」</h1>
+<p>试着遮住列表里的彩条。如果你依然能找到延误的订单，那条颜色就可以省掉。</p>
+<div class="start"><button class="active" id="kick">复制开工提示词</button><details><summary>查看提示词</summary>
+<p id="prompt">我要为【用户】做【页面】，让他们能【完成任务】，必须保留【信息和操作】。先写出首屏顺序与操作路径，再沿用项目组件实现。去掉无语义彩条、重复说明、口号和无关统计。异常要有文字，按钮写明动作，关键后果紧邻操作。子任务行内完成，避免叠弹窗。单一导航行整行可点，多操作行保留独立焦点。媒体预留尺寸，骨架与内容同构。用窄屏、长文本、Tab、慢加载、空态和错误态复查，说明未验证项。</p></details>
+<a href="https://github.com/sungitly/vibe-cookbook#让项目记住这些规则">把规则加入项目 ↗</a></div></header>
+<label>评审对象　<input id="scope" placeholder="例如：商城 / 订单列表"></label>
+<p class="sub" id="storage">这份评审自动保存在本浏览器。切换页面前先复制结果，再清空。</p>
+  <div class="bar">
+    <span class="stat">已检查 <b id="c-done">0</b> / 10</span>
+    <span class="stat">通过 <b id="c-ok">0</b></span>
+    <span class="stat">需修改 <b id="c-fix">0</b></span>
+    <span class="stat">不适用 <b id="c-na">0</b></span>
+    <span class="spacer"></span>
+    <button data-filter="all" class="active">全部</button>
+    <button data-filter="todo">未检查</button>
+    <button data-filter="fix">需修改</button>
+    <button id="repair">复制修复指令</button><button id="copy">复制评审结果</button>
+    <button id="reset">清空</button>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+
+  <main id="list"></main>
+
+  <footer>
+    <div>这些是可判定的症状，不是绝对禁令：彩色边框、徽章、卡片在承载真实语义时都合理，「AI 味」的本质是重复与滥用。</div>
+    <ul>
+      <li>原视频：<a href="https://x.com/gkurttech/status/2136014514784989589" target="_blank">x.com/gkurttech/status/2136014514784989589</a></li>
+      <li>图文与交互式改前/改后：<a href="https://flaviocopes.com/unslop-ui" target="_blank">flaviocopes.com/unslop-ui</a></li>
+      <li>GitHub 同类 Skill：<a href="https://github.com/gwevans/skills" target="_blank">gwevans/skills (deslop-ui)</a> · <a href="https://github.com/nagi-studio/skills/blob/main/skills/rookie/de-slop/SKILL.md" target="_blank">nagi-studio/skills (de-slop)</a></li>
+      <li>对照示例为重新制作的示意界面，数据仅用于演示。</li>
+    </ul>
+  </footer>
+</div>
+
+<div id="notice" role="status"></div><script>
+const demos=[null,
+['<div style="border-left:4px solid royalblue">设计评审</div><div style="border-left:4px solid coral">接口联调</div><div style="border-left:4px solid teal">验收测试</div>','<div>设计评审</div><div>接口联调</div><div>验收测试</div>'],
+['<b>导出账户</b><small>请选择要导出的账户</small><div>尾号 2856 ⌄</div><i>导出</i><small>点击按钮开始导出</small>','<b>导出账户</b><div>尾号 2856 ⌄</div><i>导出 CSV</i>'],
+['<aside>新建日程<aside>添加成员<aside>新建群组</aside></aside></aside>','<b>新建日程</b><div>成员　林晓 ×</div><div>＋ 输入群组名</div><i>保存日程</i>'],
+['<b>和杂乱说再见！</b><i>出发吧</i>','<b>备份 12 个文件</b><i>立即备份</i>'],
+['<b>早上好，林晓</b><div>全部 8　进行中 2</div><small>全部　今天　最近</small><div>核对合同</div>','<b>今日待办</b><div>□ 核对合同</div><div>□ 回复报价</div>'],
+['<div>0912 <em>准时</em></div><div>0913 <strong>延误</strong></div><div>0914 <em>准时</em></div>','<div>0912　准时</div><div>0913 <strong>延误</strong></div><div>0914　准时</div>'],
+['<small>图片加载前</small><i>预订</i><small>↓ 图片加载后</small><hr><i>预订</i>','<small>预留封面位置</small><hr style="height:62px"><i>预订</i><small>加载前后位置一致</small>'],
+['<div>合同 A <u>查看</u></div><div>合同 B <u>查看</u></div>','<div style="outline:2px solid teal;background:#eef8f4">合同 A <strong>›</strong></div><div>合同 B <strong>›</strong></div>'],
+['<b>合计 ¥268</b><div>收货地址</div><div>配送方式</div><i>提交订单</i>','<div>收货地址</div><div>配送方式</div><b>合计 ¥268</b><i>提交订单</i>'],
+['<hr style="height:46px;background:linear-gradient(90deg,#ddd 47%,white 47% 53%,#ddd 53%)"><small>↓ 暂无消息</small><div>林晓　合同已发</div>','<div><hr></div><div><hr></div><small>↓ 原位替换</small><div>林晓　合同已发</div>']];
+const groups = [
+  { name: '一、列表页的噪音', ids: [1, 5, 6, 8] },
+  { name: '二、表单、文案与弹窗', ids: [2, 3, 4] },
+  { name: '三、加载、布局与真实产品参照', ids: [7, 9, 10] }
+];
+const items = {
+  1: { zh: '去掉列表左侧的彩条', en: 'No colored left borders',
+       symptom: '每行列表卡左侧各有一条蓝/橙/绿/紫/红竖条，但不对应任何用户已知的状态体系。',
+       fix: '换成中性 1px 分割线或留白分组；颜色只留给真实状态（异常、失败、待处理）。',
+       check: '遮住彩条后是否丢失信息？不丢失就删。' },
+  2: { zh: '删掉多余的说明', en: 'Delete extra text',
+       symptom: '标题、字段、按钮下面重复解释自身的小字，如「请选择要导出交易记录的账户」「点击按钮开始导出」。',
+       fix: '标签自解释；保留格式限制、费用和不可逆后果，补充信息按需展开。',
+       check: '删掉这行后用户还能完成操作吗？同一事实一页只说一遍。' },
+  3: { zh: '弹窗里别再叠弹窗', en: 'Never nest modals',
+       symptom: '新建日程 → 添加参与人 → 新建群组 → 放弃创建群组？层层叠加，遮罩互相遮挡。',
+       fix: '收敛为一个扁平弹窗，子任务用行内控件（标签/自动完成/行内输入）完成。',
+       check: '同一流程中同时可见的遮罩层不超过 1 层。' },
+  4: { zh: '文案说人话', en: 'Write plain copy',
+       symptom: '「给你的文件松松绑，出发吧！」「今晚睡个好觉」「和杂乱说再见」等口号式文案。',
+       fix: '直白写动作与结果：「上传文件」「立即备份」「彻底删除」；按钮写确切动作。',
+       check: '遮住标题只看按钮，能判断点完会发生什么？' },
+  5: { zh: '再看一遍，删掉多余元素', en: 'Critique it, then delete more',
+       symptom: '首屏塞进欢迎语、没人要求的 3 张 KPI 卡、4 个筛选 Tab 和每行重复副标题。',
+       fix: '逐个问「删掉这个块会破坏什么？」把首屏还给用户的任务对象。',
+       check: '第一眼看到的是任务列表，而不是迷你仪表盘。' },
+  6: { zh: '醒目标签留给异常状态', en: 'Badges are for exceptions',
+       symptom: '正常行也全贴「已送达/准时」彩色徽章，唯一异常被淹没在一片色块里。',
+       fix: '去掉正常态徽章与底色，只给「延误/失败/待付款」等异常上色；状态不只靠颜色表达。',
+       check: '扫一眼能否立刻找到唯一异常行？' },
+  7: { zh: '别让按钮跑掉', en: 'No layout shift',
+       symptom: '图片延迟加载，把日期、标题和「立即预订」按钮一路挤下去，鼠标点空。',
+       fix: '给图片/媒体预设 width、height、aspect-ratio 或预留固定容器高度。',
+       check: '图片延迟 2 秒加载时，主按钮位置不跳动。' },
+  8: { zh: '让整行都能点', en: 'Make the full row clickable',
+       symptom: '宽宽的一行里，只有最右端一个小小的「查看」链接可点。',
+       fix: '单一导航行用原生链接覆盖整行，补 :focus-visible。多操作行保留独立控件。',
+       check: '点击或轻触行内空白可进入详情，Tab 聚焦后按 Enter 可打开，其他按钮不会误触。' },
+  9: { zh: '看看成熟应用怎么做', en: 'Study real apps',
+       symptom: '结算页把合计放在顶部，主按钮「提交订单」在最底部，点击前看不到金额。',
+       fix: '参照 Airbnb / Stripe Checkout 等成熟流程，把总计紧贴主按钮上方。',
+       check: '决策点旁边就有决策所需信息（金额、后果、失效时间）。' },
+  10: { zh: '骨架屏只用一种', en: 'Use one skeleton',
+       symptom: '加载时先出 2×2 灰块，再闪成空状态，最后变成消息列表，占位形状与内容不对应。',
+       fix: '骨架屏与最终版式一一对应（复制真实列表，位置不动，内容换灰块）。',
+       check: '骨架 → 真实内容切换时无跳动、无结构重排。' }
+};
+const KEY = 'unslop-ui-review-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+let filter = 'all';
+const $=id=>document.getElementById(id);
+const warn=()=> $('storage').textContent='本地保存不可用，请及时复制结果。';
+try{$('scope').value=localStorage.getItem(KEY+'-scope')||''}catch{warn()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-scope',$('scope').value)}catch{warn()}}
+$('scope').oninput=save;
+function render() {
+  const root = document.getElementById('list');
+  root.innerHTML = '';
+  groups.forEach(g => {
+    const h = document.createElement('h2');
+    h.textContent = g.name;
+    let shown=false;
+    g.ids.forEach(id => {
+      const it = items[id];
+      const st = state[id] || { status: '', note: '' };
+      const visible = filter === 'all'
+        || (filter === 'todo' && !st.status)
+        || (filter === 'fix' && st.status === 'fix');
+      if(!visible)return;if(!shown){root.appendChild(h);shown=true}
+      const el = document.createElement('section');
+      el.className = 'item' + (visible ? '' : ' hidden');
+      el.innerHTML = `
+        <div>
+          <div class="num">#${id}</div>
+          <div class="title">${it.zh}</div>
+          <p class="en">${it.en}</p>
+          <dl>
+            <dt>症状</dt><dd>${it.symptom}</dd>
+            <dt>改法</dt><dd>${it.fix}</dd>
+            <dt>验证</dt><dd>${it.check}</dd>
+          </dl>
+          <div class="controls">
+            <button class="status" data-s="ok" data-id="${id}" ${st.status === 'ok' ? 'data-active="1"' : ''}>通过</button>
+            <button class="status" data-s="fix" data-id="${id}" ${st.status === 'fix' ? 'data-active="1"' : ''}>需修改</button>
+            <button class="status" data-s="na" data-id="${id}" ${st.status === 'na' ? 'data-active="1"' : ''}>不适用</button>
+          </div>
+          <input class="note" data-id="${id}" placeholder="备注：截图位置 / 行号 / 修改结论" aria-label="${it.zh} 备注">
+        </div><div class="pair">${demos[id].map((html,i)=>`<figure><figcaption>${i?'改后':'改前'}</figcaption><div class="demo">${html}</div></figure>`).join('')}</div>`;
+      el.querySelector('input').value=st.note||'';
+      el.querySelectorAll('.status').forEach(b=>b.setAttribute('aria-pressed',String(st.status===b.dataset.s)));
+      root.appendChild(el);
+    });
+  });
+  if(!root.children.length)root.textContent='当前筛选下没有条目。';update();
+}
+
+function update() {
+  const vals = Object.values(state);
+  const ok = vals.filter(v => v.status === 'ok').length;
+  const fix = vals.filter(v => v.status === 'fix').length;
+  const na = vals.filter(v => v.status === 'na').length;
+  document.getElementById('c-done').textContent = ok + fix + na;
+  document.getElementById('c-ok').textContent = ok;
+  document.getElementById('c-fix').textContent = fix;
+  document.getElementById('c-na').textContent = na;
+  document.getElementById('bar').style.width = ((ok + fix + na) * 10) + '%';
+}
+
+document.addEventListener('click', e => {
+  const s = e.target.closest('.status');
+  if (s) {
+    const id = s.dataset.id;
+    const cur = (state[id] || {}).status || '';
+    state[id] = Object.assign({}, state[id], { status: cur === s.dataset.s ? '' : s.dataset.s });
+    save(); render(); (document.querySelector('.status[data-id="'+id+'"][data-s="'+s.dataset.s+'"]')||document.querySelector('.bar .active')).focus({preventScroll:true}); return;
+  }
+  const f = e.target.closest('[data-filter]');
+  if (f) {
+    filter = f.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === f));
+    render(); return;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.matches('.note')){const id=e.target.dataset.id;state[id]={...state[id],note:e.target.value};save()}});
+let timer;
+function notify(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2200)}
+async function copy(t){try{await navigator.clipboard.writeText(t);notify('已复制')}catch{window.prompt('请手动复制',t)}}
+$('kick').onclick=()=>copy($('prompt').textContent);
+function report(repair){
+const lines=[];
+for(const [id,it] of Object.entries(items)){
+const st=state[id]||{};
+if(repair&&st.status!=='fix')continue;
+lines.push('- ['+({ok:'通过',fix:'需修改',na:'不适用'}[st.status]||'未检查')+'] #'+id+' '+it.zh+(st.note?' — '+st.note:''));
+if(repair)lines.push('  建议：'+it.fix+' 验证：'+it.check)
+}
+if(!lines.length)return notify('请先标记需修改的项目');
+copy([(repair?'请仅修复以下问题，保留原有业务行为，逐项报告复测证据和未验证项。':'# UI 评审结果'),$('scope').value,...lines].join('\n'))
+}
+$('copy').onclick=()=>report(false);$('repair').onclick=()=>report(true);
+$('reset').onclick=()=>{if(confirm('清空本次评审对象、状态和备注？')){state={};$('scope').value='';save();document.querySelector('[data-filter=all]').click()}};
+render();
+</script></body></html>
