@@ -1,0 +1,4 @@
+interface:
+  display_name: "Vibe Cookbook 发布"
+  short_description: "整理新 Tip，更新 Cookbook 目录，同步发布并检查 Playbook"
+  default_prompt: "用 $vibe-publish 将这条 Tip 收录到 Vibe Cookbook，同步发布到 Playbook 并检查线上效果。"
