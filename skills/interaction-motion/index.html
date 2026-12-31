@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>让交互动效跟得上操作 · Vibe Cookbook 002</title>
+<style>
+  :root {
+    --bg: #f7f7f4;
+    --paper: #ffffff;
+    --ink: #161614;
+    --muted: #666660;
+    --line: #dcdcd5;
+    --accent: #161614;
+    --ok-bg: #eaf3ea;
+    --ok-ink: #245c2e;
+    --warn-bg: #fbece7;
+    --warn-ink: #9c3b1c;
+    --na-bg: #eeeeea;
+    --na-ink: #666660;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+  header { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 20px; }
+  h1 { font-size: 26px; line-height: 1.3; margin: 0 0 6px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); margin: 0; font-size: 13px; }
+  .sub a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--line); padding: 12px 0; margin-bottom: 8px;
+  }
+  .stat { font-size: 13px; color: var(--muted); }
+  .stat b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .spacer { flex: 1; }
+  button {
+    font: inherit; font-size: 12px; padding: 5px 11px; cursor: pointer;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--line); border-radius: 0;
+  }
+  button:hover { border-color: var(--ink); }
+  button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .progress { height: 3px; background: var(--line); margin: 0 0 24px; }
+  .progress > i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .2s; }
+  h2 {
+    font-size: 13px; font-weight: 600; color: var(--muted); margin: 28px 0 0;
+    padding-bottom: 8px; border-bottom: 1px solid var(--line); letter-spacing: .02em;
+  }
+  .item {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px;
+    padding: 20px 0; border-bottom: 1px solid var(--line);
+  }
+  .item.hidden { display: none; }
+  .num { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { font-size: 16px; font-weight: 700; margin: 2px 0 2px; }
+  .en { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+  dl { margin: 0 0 12px; display: grid; grid-template-columns: 44px 1fr; gap: 3px 10px; font-size: 13px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .status[data-s="ok"] { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-bg); }
+  .status[data-s="fix"] { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-bg); }
+  .status[data-s="na"] { background: var(--na-bg); color: var(--na-ink); border-color: var(--na-bg); }
+  .note {
+    margin-top: 8px; width: 100%; max-width: 520px; font: inherit; font-size: 12px;
+    padding: 6px 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 0;
+  }
+  .note::placeholder { color: #999990; }
+  :root{--accent:#125844;--bg:#fafaf6;--ink:#1a2521}
+  a{color:var(--accent);text-underline-offset:4px}
+  header{margin:18px 0 24px}h1{font-size:clamp(26px,4vw,40px)}
+  .wrap{max-width:1140px}.item{grid-template-columns:1fr 46%;gap:32px;padding:30px 0}
+  h2{font-size:17px;color:var(--accent)}.title{font-size:20px}.num{float:right;font:16px monospace}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
+  figure{margin:0;min-width:0}figcaption{color:var(--muted);margin-bottom:8px}
+  figure+figure figcaption{color:var(--accent);font-weight:bold}
+  .demo{background:white;border:1px solid var(--line);padding:16px;font-size:13px;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:184px}
+  .demo div{padding:6px;border-bottom:1px solid #ddd}.demo b{font-size:15px}
+  .demo em{font-style:normal;background:#e3f6ee;color:#136048;padding:3px;float:right}
+  .demo strong{color:#aa3412;float:right}.demo i{font-style:normal;text-align:center;padding:7px;color:white;background:#23564b;display:block}
+  .demo small{color:#646961}.demo u{float:right;color:#286593}.demo aside{padding:9px;border:1px solid #bbb;box-shadow:0 3px 12px #0002;background:white}
+  .demo hr{height:13px;background:#e7ebe9;border:none;margin:4px 0}
+  button,input{border-radius:5px;padding:8px 12px;font-size:13px}button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
+  input{border:1px solid var(--line);max-width:100%}.note{font-size:14px;padding:9px}
+  .start{display:flex;align-items:center;gap:16px;flex-wrap:wrap}summary{cursor:pointer;font-weight:600}
+  .start details[open]{flex-basis:100%}.guide,#prompt{max-width:760px;overflow-wrap:anywhere}footer{color:var(--muted);font-size:13px;margin-top:36px}
+  #notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#18392e;color:white;padding:9px 15px}#notice:empty{display:none}
+  @media(max-width:880px){.item{grid-template-columns:1fr}.pair{max-width:540px}.wrap{padding:18px 14px}.bar{gap:7px}.spacer{width:100%;flex:auto}.demo{padding:8px;font-size:12px}.demo b{font-size:13px}}
+  @media(max-width:370px){.pair{grid-template-columns:1fr}}
+:root{color-scheme:dark;--bg:#171b17;--ink:#f1f1eb;--line:#3a403a;--paper:#232923;--muted:#b0b9af;--accent:#dff1a4;--ok-bg:#2d412a;--ok-ink:#def1ac;--warn-bg:#482e24;--warn-ink:#ffc5a1;--na-bg:#303531;--na-ink:#d0d5cf}
+body{font-size:15px}.wrap{max-width:1240px;padding:0 5vw 60px}nav{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding:20px 0;color:var(--muted);font:14px monospace}
+nav a{text-decoration:none}nav a:last-child{margin-left:auto}header{padding:24px 0 30px}h1{font-size:clamp(29px,4vw,52px);letter-spacing:-.045em}header>p{color:var(--muted);font-size:16px;margin:10px 0 26px}.start{gap:14px 24px}summary{color:var(--accent)}button.active{color:#171b17;font-weight:600}.demo{color:#202720;background:#f6f6ef;border:0;border-radius:8px}.demo aside{background:white}figure+figure figcaption{color:var(--accent)}.demo i{color:white}.demo strong{color:#a23718}#storage{margin:9px 0}.bar{gap:9px}.item>div{min-width:0}.title{font-size:22px}.item{padding:34px 0;align-items:center}.num{color:var(--accent)}dl{font-size:14px;row-gap:9px}.controls{margin-top:18px}.controls button{min-height:36px}h2{font-weight:500;letter-spacing:.04em}#notice{background:var(--accent);color:#182215;z-index:4}footer{overflow-wrap:anywhere}button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.lab{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;background:#24252e;color:var(--accent);border-radius:10px;min-height:265px;padding:22px 10px;position:relative;font-variant-numeric:tabular-nums}.lab small{color:#c6c6d2}.lab button{background:#373748;border-color:#616174;min-height:42px}.lab button:hover{border-color:var(--accent)}.lab svg{width:245px;max-width:100%}.lab .sun{font-size:60px;color:#ffc466;line-height:1}.lab output{font:28px monospace}.lab input{appearance:none;width:72%;height:8px;padding:0;accent-color:#ffc466;cursor:pointer;margin:15px 0;border:none}.lab .star{display:flex;align-items:center;justify-content:center;gap:0;width:60px;height:52px;border-radius:40px;transition:width .5s cubic-bezier(.3,1.6,.35,1)}.star span{font-size:24px}.star b{width:0;overflow:hidden;white-space:nowrap;opacity:0;transition:width .45s,opacity .25s}.star[aria-pressed=true]{width:150px;color:#ffda87}.star[aria-pressed=true] b{width:70px;opacity:1}.bars{height:105px;display:flex;align-items:end;gap:7px}.bars i,.choice i{display:block;background:var(--accent);width:13px;border-radius:4px;height:100%;transform-origin:bottom;transition:transform .5s}.sound i{transform:scaleY(.2);animation:beat 1.1s infinite paused}.sound i:nth-child(2){animation-delay:.16s}.sound i:nth-child(3){animation-delay:.32s}.sound i:nth-child(4){animation-delay:.48s}.on i{animation-play-state:running}@keyframes beat{0%,100%{transform:scaleY(.2)}30%{transform:scaleY(1)}48%{transform:scaleY(.55)}65%{transform:scaleY(.78)}}
+.press{width:135px;transition:transform .24s,filter .24s}.press:active{transform:scale(.925);filter:brightness(.91);transition-duration:65ms}.choice{display:grid;width:76%;gap:9px}.choice button{transition:background .2s,border-color .2s}.choice button[aria-pressed=true]{background:#494667;border-color:var(--accent)}.choice div{margin:8px 0;background:#414150}.choice i{width:100%;height:6px;transform:scaleX(0);transform-origin:left;transition-duration:.2s}
+@media(max-width:760px){nav{gap:9px;font-size:12px}.wrap{padding-inline:16px}.item{padding:24px 0}.bar{gap:6px}.lab{min-height:230px}.title{font-size:19px}.start{gap:12px}.pair{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.on i{transform:scaleY(.7)}}
+:root{--accent:#c7bfff}</style></head><body><div class="wrap">
+<nav><a href="https://playbook.fdeweekly.com/#cookbook">← Vibe Cookbook</a> / 002<a href="https://playbook.fdeweekly.com/cookbook/unslop-ui/">001 · 界面评审 →</a></nav>
+<header><h1>让交互动效跟得上操作</h1><p>拖动滑块，观察亮度、数字和光晕如何一起变化。选一个适合你项目的交互，试过再复制提示词。</p><div class="start"><button class="active" id="kick">复制开工提示词</button><details><summary>查看提示词</summary>
+<p id="prompt">先说明用户做了什么、有哪些状态发生变化，再选一个合适的示例。沿用项目动效参数，允许中途改选，保留键盘操作和可见焦点，支持 prefers-reduced-motion。逐项报告正常、快速重复和减少动态效果下的验证结果。</p></details>
+<details><summary>新项目怎么接入？</summary>
+<div class="guide"><p>把 8 种动效和复测步骤放在 SKILL.md，用 AGENTS.md 约定什么时候执行。DESIGN.md 只记录这个产品长期成立的设计决定。新项目还没有这些决定时，可以先不建。</p>
+<p><a href="https://github.com/sungitly/vibe-cookbook#motion">① 安装项目 Skill ↗</a></p>
+<b>② 追加到 AGENTS.md</b><p id="instructions">开发或评审交互动效时，先读 DESIGN.md（如有），再按 .agents/skills/interaction-motion/SKILL.md 选择对应示例。验证快速重复操作、键盘和减少动态效果，报告未验证项。</p>
+<button id="copyRules">复制 AGENTS.md 片段</button>
+<p><b>③ DESIGN.md 示例 · 数据看板</b></p><p>切换日期时保持横轴和柱子底部固定。减少动态效果时直接显示新数值。</p></div></details></div></header>
+<label>评审对象　<input id="scope" placeholder="例如：商城 / 订单列表"></label>
+<p class="sub" id="storage">这份评审自动保存在本浏览器。切换页面前先复制结果，再清空。</p>
+  <div class="bar">
+    <span class="stat">已检查 <b id="c-done">0</b> / 8</span>
+    <span class="stat">通过 <b id="c-ok">0</b></span>
+    <span class="stat">需修改 <b id="c-fix">0</b></span>
+    <span class="stat">不适用 <b id="c-na">0</b></span>
+    <span class="spacer"></span>
+    <button data-filter="all" class="active">全部</button>
+    <button data-filter="todo">未检查</button>
+    <button data-filter="fix">需修改</button>
+    <button id="allprompts">复制全部提示词</button><button id="repair">复制修复指令</button><button id="copy">复制评审结果</button>
+    <button id="reset">清空</button>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+
+  <main id="list"></main>
+
+  <footer>演示使用示例数据。时间与幅度按项目规范调整。音柱只展示视觉节奏。<p>参考 <a href="https://weixin.qq.com/sph/ATiEjSE0zK">视频号「叨叨」</a> 与 <a href="https://jimsir.com/archives/202612163464.html">Jimsir 的整理</a>。提示词与演示重新制作。</p>  </footer>
+</div>
+
+<div id="notice" role="status"></div><script>
+const groups=[{name:'01 — 03　跟随输入',ids:[1,2,3]},{name:'04 — 06　保持变化连续',ids:[4,5,6]},{name:'07 — 08　确认操作结果',ids:[7,8]}];
+const intro=document.getElementById('prompt').textContent;const labs=[
+'',
+'<div class="sun">☀</div><output></output><input aria-label="亮度" type="range" min="0" max="100" value="65">',
+'<svg viewBox="0 0 240 155"><path d="M74 131 A65 65 0 1 1 166 131" fill="none" stroke="#50565c" stroke-width="7"/><circle fill="currentColor" r="8"/><text x="120" y="96" text-anchor="middle" fill="currentColor" font-size="25"></text></svg><button>升温 +10%</button>',
+'<svg viewBox="0 0 260 120"><path d="M25 95C75 95 65 28 125 56S180 108 235 31" stroke="#9694ae" stroke-width="2" fill="none"/><g fill="currentColor"><circle r="6"/><text y="-13" text-anchor="middle"></text></g></svg><div><button>起点</button> <button>中段</button> <button>终点</button></div>',
+'<button class="star" aria-label="收藏" aria-pressed="false"><span>★</span><b>已收藏</b></button>',
+'<div class="bars sound"><i></i><i></i><i></i><i></i></div><button aria-pressed="false">播放音柱</button>',
+'<div class="bars chart">'+Array.from({length:10},()=>'<i></i>').join('')+'</div><div>09 时　　　　18 时</div><button>切换到昨日</button>',
+'<button class="press" aria-pressed="false">订阅</button>',
+'<div class="choice"><button>草稿　25%</button><button>评审　60%</button><button>发布　100%</button><div><i></i></div></div>'
+];
+const hints=['','拖动滑块，或用方向键调节','每次增加 10%，满刻度后重置','切换站点，观察标签和圆点','点击星标，再点一次取消','播放后可随时暂停','连续切换，观察柱子的底部','按住按钮，再松手','选择阶段，再点一次取消'];
+function setup(el,id){
+ const q=s=>el.querySelector('.lab '+s),b=q('button'),all=Array.from(el.querySelectorAll('.lab button'));
+ const toggle=btn=>{const v=btn.getAttribute('aria-pressed')!=='true';btn.setAttribute('aria-pressed',v);return v};
+ if(id===1){
+ const r=q('input');r.oninput=()=>{q('output').textContent=r.value+'%';q('.sun').style.textShadow='0 0 28px rgba(255,197,80,'+r.value/100+')';q('.sun').style.opacity=.2+.008*r.value;r.style.background='linear-gradient(to right,#ffc466 '+r.value+'%,#54534f '+r.value+'%)'};r.oninput()
+ }
+ if(id===2||id===3){
+ const path=q('path'),len=path.getTotalLength(),mark=q(id===2?'circle':'g'),label=q('text');
+ let pos=id===2?.4:0,target=pos,frame;
+ function draw(p){pos=Math.max(0,Math.min(1,p));const pt=path.getPointAtLength(pos*len);mark.setAttribute('transform','translate('+pt.x+' '+pt.y+')');label.textContent=id===2?(16+pos*10).toFixed(1)+'°':Math.round(pos*100)+'%'}
+ draw(pos);
+ function move(next){cancelAnimationFrame(frame);const start=performance.now(),from=pos;target=next;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return draw(next);
+ function tick(now){if(!el.isConnected)return;const t=Math.min(1,(now-start)/(id===2?450:500)),x=t-1;
+ draw(from+(next-from)*(id===2?1+2.5*x*x*x+1.5*x*x:t*t*(3-2*t)));if(t<1)frame=requestAnimationFrame(tick)}
+ frame=requestAnimationFrame(tick)}
+ if(id===2)b.onclick=()=>{move(target>=1?0:Math.round(target*10+1)/10);b.textContent=target>=1?'重置':'升温 +10%'}
+ else all.forEach((btn,i)=>btn.onclick=()=>move(i/2))
+ }
+ if(id===4)b.onclick=()=>toggle(b);
+ if(id===5)b.onclick=()=>{const playing=toggle(b);q('.sound').classList.toggle('on',playing);b.textContent=playing?'暂停音柱':'播放音柱'};
+ if(id===6){let today=true;function paint(){const values=today?[25,58,35,90,47,62,77,45,50,29]:[81,33,56,42,70,95,50,85,31,61];el.querySelectorAll('.chart i').forEach((bar,i)=>bar.style.transform='scaleY('+values[i]/100+')');b.textContent=today?'切换到昨日':'切换到今日'}paint();b.onclick=()=>{today=!today;paint()}}
+ if(id===7)b.onclick=()=>b.textContent=toggle(b)?'已订阅':'订阅';
+ if(id===8){let selected=-1;all.forEach((btn,i)=>{btn.setAttribute('aria-pressed','false');btn.onclick=()=>{selected=selected===i?-1:i;all.forEach((a,k)=>a.setAttribute('aria-pressed',k===selected));q('i').style.transform='scaleX('+([.25,.6,1][selected]||0)+')'}})}
+}
+const items={
+  "1": {
+    "zh": "滑块联动 · 拖动反馈",
+    "en": "01 / 08 · 一个进度值驱动三处变化",
+    "symptom": "把滑块位置换算为百分比，用同一个进度值同步填充宽度、亮度数字与光晕透明度。",
+    "fix": "将亮度滑块的值限制在 0–100。拖动或按方向键时，同一帧更新轨道填充、百分比和灯光透明度，不为拖动增加滞后。",
+    "check": "三处同帧同步；0%–100% 端点不错位；键盘方向键也能驱动。"
+  },
+  "2": {
+    "zh": "弧线回弹 · 快到终点回弹",
+    "en": "02 / 08 · 270° / 450 毫秒",
+    "symptom": "把温度映射到弧长。接近目标时略微越过再回落，圆点与数字共用同一个进度。",
+    "fix": "温控器以 16–26°C 对应 270° 刻度。每次点击增加 10 个百分点，圆点与读数共用插值进度。450ms 内轻微越过目标再回落，端点限幅，满刻度允许重置。",
+    "check": "每次加 10%，中间刻度轻微回弹，端点不越界。连续点击时读数跟随圆点。"
+  },
+  "3": {
+    "zh": "路径跟随 · 圆点贴曲线",
+    "en": "03 / 08 · 500 毫秒贝塞尔停靠",
+    "symptom": "在曲线上取点作为运动轨迹，浮动标签绑定圆点坐标而非独立定位。",
+    "fix": "点击站点后，从当前弧长沿贝塞尔曲线移动到目标，用 500ms 缓入缓出。圆点和标签放到同一个坐标组，快速改选时从当前位置继续。",
+    "check": "圆点全程不脱离曲线；沿曲线滑动停靠；标签同轴跟随不漂移。"
+  },
+  "4": {
+    "zh": "弹性形变 · 收藏按钮展开",
+    "en": "04 / 08 · 60 → 150 像素 / 500 毫秒",
+    "symptom": "固定高度只改宽度，图标左移、文字淡入，避免形变抖动。",
+    "fix": "为收藏按钮留足 150px 空间。激活后宽度从 60px 弹性展开至 150px，用时 500ms，高度固定。星标左移，文字出现。再次触发时收起并更新按下状态。",
+    "check": "高度恒定；图标左移、文字淡入；展开态保持，再次点击反向收起。"
+  },
+  "5": {
+    "zh": "交错动画 · 音柱起伏",
+    "en": "05 / 08 · 每根延迟 160 毫秒",
+    "symptom": "四根音柱共用同一段动画，仅错开起始时间，形成起伏节奏。",
+    "fix": "四根音柱以底边为原点，共用一条带轻微回弹的缩放曲线，幅度 20% 至 100%，相邻起点相差 160ms。提供暂停和继续，减少动态效果时保留静态状态。",
+    "check": "底部对齐；一段动画 + 错开起始时间；高度区间 20%–100%，带轻微回弹。"
+  },
+  "6": {
+    "zh": "图表过渡 · 切换不跳动",
+    "en": "06 / 08 · 500 毫秒平滑过渡",
+    "symptom": "按小时复用原柱，固定横轴和底边，保留当前高度平滑过渡，不从零重播。",
+    "fix": "按小时作为稳定键，切换日期时仅更新现有柱子的纵向比例。固定底边和横轴，用 500ms 从当前可见高度过渡，连续切换时不归零。",
+    "check": "横轴与底边固定；复用原柱并从当前高度过渡；无从零重播。"
+  },
+  "7": {
+    "zh": "按压反馈 · 布局不跳",
+    "en": "07 / 08 · 92.5% / 91% / 240 毫秒",
+    "symptom": "按下居中缩放并降亮，松开快速恢复；提前固定按钮宽度，文案切换不跳动。",
+    "fix": "给订阅按钮预留较长文案的宽度。按下时以中心为原点缩至 92.5%，亮度为原来的 91%，释放后 240ms 内复原。切换订阅状态时保持文字居中。",
+    "check": "按下缩放降亮、松开 240ms 内恢复；文案切换时宽度不变、文字居中。"
+  },
+  "8": {
+    "zh": "选中联动 · 高亮转移",
+    "en": "08 / 08 · 200 毫秒",
+    "symptom": "同一个选中状态同时控制描边与色条，切换即转移，再点可取消，状态闭环完整。",
+    "fix": "使用一个允许为空的阶段 ID。切换时让描边、底色和进度条在 200ms 内共同转移。再次点选当前阶段时取消，清空进度并同步辅助技术可读的按下状态。",
+    "check": "一个状态控两处视觉；旧淡化新点亮、色条从当前宽度过渡；再次点击可取消。"
+  }
+};
+const KEY = 'interaction-motion-review-v1';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+let filter = 'all';
+const $=id=>document.getElementById(id);
+const warn=()=> $('storage').textContent='本地保存不可用，请及时复制结果。';
+try{$('scope').value=localStorage.getItem(KEY+'-scope')||''}catch{warn()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));localStorage.setItem(KEY+'-scope',$('scope').value)}catch{warn()}}
+$('scope').oninput=save;
+function render() {
+  const root = document.getElementById('list');
+  root.innerHTML = '';
+  groups.forEach(g => {
+    const h = document.createElement('h2');
+    h.textContent = g.name;
+    let shown=false;
+    g.ids.forEach(id => {
+      const it = items[id];
+      const st = state[id] || { status: '', note: '' };
+      const visible = filter === 'all'
+        || (filter === 'todo' && !st.status)
+        || (filter === 'fix' && st.status === 'fix');
+      if(!visible)return;if(!shown){root.appendChild(h);shown=true}
+      const el = document.createElement('section');
+      el.className = 'item' + (visible ? '' : ' hidden');
+      el.innerHTML = `
+        <div>
+          <div class="num">#${id}</div>
+          <div class="title">${it.zh}</div>
+          <p class="en">${it.en}</p>
+          <dl>
+            <dt>原理</dt><dd>${it.symptom}</dd>
+            <dt>提示词</dt><dd>${it.fix}</dd>
+            <dt>验证</dt><dd>${it.check}</dd>
+          </dl>
+          <button class="active" data-prompt="${id}">复制这条提示词</button><div class="controls">
+            <button class="status" data-s="ok" data-id="${id}" ${st.status === 'ok' ? 'data-active="1"' : ''}>通过</button>
+            <button class="status" data-s="fix" data-id="${id}" ${st.status === 'fix' ? 'data-active="1"' : ''}>需修改</button>
+            <button class="status" data-s="na" data-id="${id}" ${st.status === 'na' ? 'data-active="1"' : ''}>不适用</button>
+          </div>
+          <input class="note" data-id="${id}" placeholder="备注：截图位置 / 行号 / 修改结论" aria-label="${it.zh} 备注">
+        </div><div class="lab">${labs[id]}<small>${hints[id]}</small></div>`;
+            el.querySelector('input').value=st.note||'';
+      el.querySelectorAll('.status').forEach(b=>b.setAttribute('aria-pressed',String(st.status===b.dataset.s)));
+      root.appendChild(el);setup(el,id);
+    });
+  });
+  if(!root.children.length)root.textContent='当前筛选下没有条目。';update();
+}
+
+function update() {
+  const vals = Object.values(state);
+  const ok = vals.filter(v => v.status === 'ok').length;
+  const fix = vals.filter(v => v.status === 'fix').length;
+  const na = vals.filter(v => v.status === 'na').length;
+  document.getElementById('c-done').textContent = ok + fix + na;
+  document.getElementById('c-ok').textContent = ok;
+  document.getElementById('c-fix').textContent = fix;
+  document.getElementById('c-na').textContent = na;
+  document.getElementById('bar').style.width = ((ok + fix + na) * 12.5) + '%';
+}
+
+document.addEventListener('click', e => {
+  if(e.target.dataset.prompt)return copy(items[e.target.dataset.prompt].fix+'\n'+intro);
+  if(e.target.id==='allprompts')return copy(intro+'\n\n'+Object.values(items).map(it=>it.zh+'\n'+it.fix).join('\n\n'));
+  const s = e.target.closest('.status');
+  if (s) {
+    const id = s.dataset.id;
+    const cur = (state[id] || {}).status || '';
+    state[id] = Object.assign({}, state[id], { status: cur === s.dataset.s ? '' : s.dataset.s });
+    save();
+    if(filter==='all'){s.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===state[id].status));update();return}
+    render(); (document.querySelector('.status[data-id="'+id+'"][data-s="'+s.dataset.s+'"]')||document.querySelector('.bar .active')).focus({preventScroll:true}); return;
+  }
+  const f = e.target.closest('[data-filter]');
+  if (f) {
+    filter = f.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === f));
+    render(); return;
+  }
+});
+document.addEventListener('input',e=>{if(e.target.matches('.note')){const id=e.target.dataset.id;state[id]={...state[id],note:e.target.value};save()}});
+let timer;
+function notify(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2200)}
+async function copy(t){try{await navigator.clipboard.writeText(t);notify('已复制')}catch{window.prompt('请手动复制',t)}}
+$('copyRules').onclick=()=>copy($('instructions').textContent);
+$('kick').onclick=()=>copy($('prompt').textContent);
+function report(repair){
+const lines=[];
+for(const [id,it] of Object.entries(items)){
+const st=state[id]||{};
+if(repair&&st.status!=='fix')continue;
+lines.push('- ['+({ok:'通过',fix:'需修改',na:'不适用'}[st.status]||'未检查')+'] #'+id+' '+it.zh+(st.note?' — '+st.note:''));
+if(repair)lines.push('  建议：'+it.fix+' 验证：'+it.check)
+}
+if(!lines.length)return notify('请先标记需修改的项目');
+copy([(repair?'请仅修复以下问题，保留原有业务行为，逐项报告复测证据和未验证项。':'# 动效评审结果'),$('scope').value,...lines].join('\n'))
+}
+$('copy').onclick=()=>report(false);$('repair').onclick=()=>report(true);
+$('reset').onclick=()=>{if(confirm('清空本次评审对象、状态和备注？')){state={};$('scope').value='';save();document.querySelector('[data-filter=all]').click()}};
+render();
+</script></body></html>

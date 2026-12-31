@@ -2,6 +2,9 @@
 
 把写代码时反复遇到的问题，整理成能带进下一个项目的做法。
 
+[浏览 Playbook 的 Cookbook 专栏](https://playbook.fdeweekly.com/#cookbook) · [001 界面评审](#ui) · [002 交互动效](#motion)
+
+<a id="ui"></a>
 ## 001 · 去掉界面里的「AI 味」
 
 [打开交互清单和 10 组对照](https://playbook.fdeweekly.com/cookbook/unslop-ui/) · [项目规则](skills/unslop-ui/SKILL.md) · [离线页面](skills/unslop-ui/index.html)
@@ -44,3 +47,23 @@ curl -fsSL --no-clobber https://raw.githubusercontent.com/sungitly/vibe-cookbook
 后续条目沿用 `skills/<名称>/`，每条提供一份可独立阅读的规则和演示。本站的[发布副本](https://github.com/sungitly/fde-playbook/tree/main/playbook/cookbook/unslop-ui)随 Playbook 构建；更新页面时需同步该副本。
 
 参考 [@gkurttech 的原视频](https://x.com/gkurttech/status/2136014514784989589) 和 [Flavio Copes 的交互演示](https://flaviocopes.com/unslop-ui)。公开示例以 HTML 和 CSS 重新制作。
+
+<a id="motion"></a>
+## 002 · 让交互动效跟得上操作
+
+[试用 8 个示例](https://playbook.fdeweekly.com/cookbook/interaction-motion/) · [项目规则](skills/interaction-motion/SKILL.md) · [离线页面](skills/interaction-motion/index.html)
+
+例如，用户连续切换两次日期，柱状图应该从当前画面继续变化。打开第 6 个示例连续切换，确认底边不动，再复制该条提示词给 AI。只挑与当前任务相关的动效。
+
+在项目根目录安装，已有同名文件时先比较。
+
+```sh
+mkdir -p .agents/skills/interaction-motion
+curl -fsSL --no-clobber https://raw.githubusercontent.com/sungitly/vibe-cookbook/main/skills/interaction-motion/SKILL.md -o .agents/skills/interaction-motion/SKILL.md
+```
+
+在 `AGENTS.md` 里追加以下内容。
+
+> 开发或评审交互动效时，先读 DESIGN.md（如有），再按 .agents/skills/interaction-motion/SKILL.md 选择对应示例。验证快速重复操作、键盘和减少动态效果，报告未验证项。
+
+参考 [视频号「叨叨」](https://weixin.qq.com/sph/ATiEjSE0zK) 与 [Jimsir 的整理](https://jimsir.com/archives/202612163464.html)。示例和提示词重新编写。
