@@ -87,7 +87,7 @@
   button,input{border-radius:5px;padding:8px 12px;font-size:13px}button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}
   input{border:1px solid var(--line);max-width:100%}.note{font-size:14px;padding:9px}
   .start{display:flex;align-items:center;gap:16px;flex-wrap:wrap}summary{cursor:pointer;font-weight:600}
-  #prompt{max-width:760px}footer{color:var(--muted);font-size:13px;margin-top:36px}
+  .start details[open]{flex-basis:100%}.guide,#prompt{max-width:760px;overflow-wrap:anywhere}footer{color:var(--muted);font-size:13px;margin-top:36px}
   #notice{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#18392e;color:white;padding:9px 15px}#notice:empty{display:none}
   @media(max-width:880px){.item{grid-template-columns:1fr}.pair{max-width:540px}.wrap{padding:18px 14px}.bar{gap:7px}.spacer{width:100%;flex:auto}.demo{padding:8px;font-size:12px}.demo b{font-size:13px}}
   @media(max-width:370px){.pair{grid-template-columns:1fr}}
@@ -97,7 +97,12 @@
 <p>试着遮住列表里的彩条。如果你依然能找到延误的订单，那条颜色就可以省掉。</p>
 <div class="start"><button class="active" id="kick">复制开工提示词</button><details><summary>查看提示词</summary>
 <p id="prompt">我要为【用户】做【页面】，让他们能【完成任务】，必须保留【信息和操作】。先写出首屏顺序与操作路径，再沿用项目组件实现。去掉无语义彩条、重复说明、口号和无关统计。异常要有文字，按钮写明动作，关键后果紧邻操作。子任务行内完成，避免叠弹窗。单一导航行整行可点，多操作行保留独立焦点。媒体预留尺寸，骨架与内容同构。用窄屏、长文本、Tab、慢加载、空态和错误态复查，说明未验证项。</p></details>
-<a href="https://github.com/sungitly/vibe-cookbook#让项目记住这些规则">把规则加入项目 ↗</a></div></header>
+<details><summary>新项目怎么接入？</summary>
+<div class="guide"><p>把 10 条检查和复测步骤放在 SKILL.md，用 AGENTS.md 约定什么时候执行。DESIGN.md 只记录这个产品长期成立的设计决定。新项目还没有这些决定时，可以先不建。</p>
+<p><a href="https://github.com/sungitly/vibe-cookbook#让项目记住这些规则">① 安装项目 Skill ↗</a></p>
+<b>② 追加到 AGENTS.md</b><p id="instructions">新建、修改或评审 UI 时，先读项目的 DESIGN.md（如有），再按 .agents/skills/unslop-ui/SKILL.md 执行。项目已有的设计约定优先。交付前列出发现的问题、复测证据和未验证项。</p>
+<button id="copyRules">复制 AGENTS.md 片段</button>
+<p><b>③ DESIGN.md 示例 · 订单产品</b></p><p>订单列表以定位延误为首要任务。正常状态用普通文字，延误用警示色并写明延误时长。订单号进入详情，退款是独立按钮。主管的趋势页保留汇总图。</p></div></details></div></header>
 <label>评审对象　<input id="scope" placeholder="例如：商城 / 订单列表"></label>
 <p class="sub" id="storage">这份评审自动保存在本浏览器。切换页面前先复制结果，再清空。</p>
   <div class="bar">
@@ -267,6 +272,7 @@ document.addEventListener('input',e=>{if(e.target.matches('.note')){const id=e.t
 let timer;
 function notify(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',2200)}
 async function copy(t){try{await navigator.clipboard.writeText(t);notify('已复制')}catch{window.prompt('请手动复制',t)}}
+$('copyRules').onclick=()=>copy($('instructions').textContent);
 $('kick').onclick=()=>copy($('prompt').textContent);
 function report(repair){
 const lines=[];
